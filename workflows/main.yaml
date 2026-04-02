@@ -1,0 +1,47 @@
+name: "linear-task-reminder-workflow"
+description: "Fetches Linear tasks with closest due dates, analyzes with AI, and sends reminders via Telegram"
+version: "1.0.0"
+
+steps:
+  - id: provision-db
+    name: "Provision Database"
+    type: exec
+    description: "Create database schema and tables (first run only)"
+    command: |
+      python3 ${PROJECT_ROOT}/scripts/data_writer.py provision || echo "Schema already exists"
+    continue_on_error: true
+
+  - id: fetch-tasks
+    name: "Fetch Linear Tasks"
+    type: skill
+    skill: linear-task-fetcher
+    description: "Fetch tasks from Linear API, return 3 with closest due dates"
+    depends_on: [provision-db]
+
+  - id: analyze-tasks
+    name: "Analyze Tasks with AI"
+    type: skill
+    skill: task-analyzer
+    description: "Generate AI summaries and key points for each task"
+    depends_on: [fetch-tasks]
+
+  - id: send-telegram
+    name: "Send Telegram Reminder"
+    type: native_tool
+    tool: message
+    description: "Send formatted reminders to Telegram"
+    depends_on: [analyze-tasks]
+    config:
+      channel: telegram
+      target: "${TELEGRAM_CHAT_ID}"
+      format_from_file: "/tmp/task-analyzer_${RUN_ID}.json"
+
+metadata:
+  trigger: "on_demand"
+  estimated_duration: "10-20 seconds"
+  required_env:
+    - LINEAR_API_KEY
+    - TELEGRAM_CHAT_ID
+    - PG_CONNECTION_STRING
+    - ORG_ID
+    - AGENT_ID

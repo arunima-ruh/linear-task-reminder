@@ -1,0 +1,64 @@
+version: "1.0"
+agent_id: "linear-task-reminder"
+description: "Result schema for Linear Task Reminder agent"
+
+tables:
+  result_task_reminders:
+    description: "Records each task reminder sent, including AI-generated summaries"
+    write_mode: "insert"
+    conflict_columns: []
+    columns:
+      id:
+        type: "uuid"
+        primary_key: true
+        description: "Unique record identifier"
+      linear_task_id:
+        type: "string"
+        max_length: 100
+        required: true
+        description: "Linear task identifier"
+      task_title:
+        type: "string"
+        max_length: 500
+        required: true
+        description: "Task title from Linear"
+      task_url:
+        type: "string"
+        max_length: 500
+        required: true
+        description: "Direct link to the task in Linear"
+      due_date:
+        type: "datetime"
+        required: true
+        description: "Task due date/time"
+      priority:
+        type: "string"
+        max_length: 50
+        required: false
+        description: "Task priority (Urgent, High, Medium, Low, None)"
+      assignee_name:
+        type: "string"
+        max_length: 200
+        required: false
+        description: "Person assigned to the task"
+      ai_summary:
+        type: "text"
+        required: true
+        description: "AI-generated summary of the task"
+      ai_key_points:
+        type: "jsonb"
+        required: false
+        description: "Structured key points extracted by AI (array of strings)"
+      reminded_at:
+        type: "datetime"
+        required: true
+        description: "When this reminder was sent"
+      run_id:
+        type: "string"
+        max_length: 100
+        required: true
+        description: "Run ID that produced this record"
+      computed_at:
+        type: "datetime"
+        required: true
+        description: "When this record was computed"

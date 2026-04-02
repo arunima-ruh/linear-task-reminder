@@ -1,0 +1,37 @@
+{
+  "name": "linear-task-reminder",
+  "version": "1.0.0",
+  "description": "On-demand Linear task reminder agent that finds closest due date tasks and sends AI-analyzed summaries to Telegram",
+  "agent_metadata": {
+    "agent_name": "Linear Task Reminder",
+    "agent_id": "linear-task-reminder",
+    "avatar": "📋",
+    "tone": "Helpful and concise",
+    "domain": "Task Management & Productivity",
+    "primary_users": "Developers and project managers using Linear",
+    "automation_type": "on_demand",
+    "schedule_description": "Manual trigger only (on-demand)",
+    "cron_expression": null
+  },
+  "skills": [
+    "data-writer",
+    "result-query",
+    "linear-task-fetcher",
+    "task-analyzer",
+    "telegram-sender"
+  ],
+  "workflows": {
+    "main": "workflows/main.yaml"
+  },
+  "env": {
+    "required": [
+      "LINEAR_API_KEY",
+      "TELEGRAM_CHAT_ID"
+    ],
+    "optional": [
+      "PG_CONNECTION_STRING",
+      "ORG_ID",
+      "AGENT_ID"
+    ]
+  }
+}
